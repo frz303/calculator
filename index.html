@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线计算器 - 免费数学计算工具</title>
+    <meta name="description" content="功能丰富的在线计算器，支持实时计算、多种主题、按键音效。完全免费，无需下载。">
+    <meta name="keywords" content="在线计算器,数学计算器,科学计算器,免费计算器,实时计算">
+    <meta property="og:title" content="在线计算器 - 免费数学计算工具">
+    <meta property="og:description" content="功能丰富的在线计算器，支持实时计算、多种主题、按键音效">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        body.theme-ocean {
+            background: linear-gradient(135deg, #2E3192 0%, #1BFFFF 100%);
+        }
+
+        body.theme-sunset {
+            background: linear-gradient(135deg, #FF512F 0%, #F09819 100%);
+        }
+
+        body.theme-forest {
+            background: linear-gradient(135deg, #134E5E 0%, #71B280 100%);
+        }
+
+        body.theme-candy {
+            background: linear-gradient(135deg, #FF6B9D 0%, #FEC8D8 100%);
+        }
+
+        .calculator {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 100%;
+        }
+
+        .theme-selector {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+
+        .theme-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .theme-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .theme-btn.active {
+            border-color: #2c3e50;
+            border-width: 3px;
+        }
+
+        .theme-default { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .theme-ocean-btn { background: linear-gradient(135deg, #2E3192 0%, #1BFFFF 100%); }
+        .theme-sunset-btn { background: linear-gradient(135deg, #FF512F 0%, #F09819 100%); }
+        .theme-forest-btn { background: linear-gradient(135deg, #134E5E 0%, #71B280 100%); }
+        .theme-candy-btn { background: linear-gradient(135deg, #FF6B9D 0%, #FEC8D8 100%); }
+
+        .display-container {
+            background: #2c3e50;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            padding: 10px;
+        }
+
+        .expression {
+            color: #95a5a6;
+            font-size: 1rem;
+            padding: 10px 20px;
+            text-align: right;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .display {
+            background: transparent;
+            color: white;
+            font-size: 2.5rem;
+            padding: 20px;
+            text-align: right;
+            border-radius: 10px;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .btn {
+            background: #ecf0f1;
+            border: none;
+            border-radius: 10px;
+            padding: 20px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:hover {
+            background: #bdc3c7;
+            transform: translateY(-2px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn.operator {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn.operator:hover {
+            background: #c0392b;
+        }
+
+        .btn.equals {
+            background: #27ae60;
+            color: white;
+            grid-column: span 2;
+        }
+
+        .btn.equals:hover {
+            background: #229954;
+        }
+
+        .btn.clear {
+            background: #e67e22;
+            color: white;
+        }
+
+        .btn.clear:hover {
+            background: #d35400;
+        }
+
+        .btn.zero {
+            grid-column: span 2;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            font-size: 20px;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sound-toggle:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: scale(1.1);
+        }
+
+        .sound-toggle.muted {
+            opacity: 0.5;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+        }
+
+        .footer a {
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 480px) {
+            .calculator {
+                padding: 20px;
+            }
+            
+            .display {
+                font-size: 2rem;
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 15px;
+                font-size: 1.2rem;
+            }
+
+            .theme-selector {
+                gap: 5px;
+            }
+
+            .theme-btn {
+                width: 25px;
+                height: 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊</button>
+    
+    <div class="calculator">
+        <div class="theme-selector">
+            <div class="theme-btn theme-default active" onclick="changeTheme('default')" title="默认主题"></div>
+            <div class="theme-btn theme-ocean-btn" onclick="changeTheme('ocean')" title="海洋主题"></div>
+            <div class="theme-btn theme-sunset-btn" onclick="changeTheme('sunset')" title="日落主题"></div>
+            <div class="theme-btn theme-forest-btn" onclick="changeTheme('forest')" title="森林主题"></div>
+            <div class="theme-btn theme-candy-btn" onclick="changeTheme('candy')" title="糖果主题"></div>
+        </div>
+        
+        <div class="display-container">
+            <div class="expression" id="expression"></div>
+            <div class="display" id="display">0</div>
+        </div>
+        
+        <div class="buttons">
+            <button class="btn clear" onclick="clearDisplay()">C</button>
+            <button class="btn operator" onclick="appendOperator('/')">÷</button>
+            <button class="btn operator" onclick="appendOperator('*')">×</button>
+            <button class="btn operator" onclick="deleteLastChar()">←</button>
+            
+            <button class="btn" onclick="appendNumber('7')">7</button>
+            <button class="btn" onclick="appendNumber('8')">8</button>
+            <button class="btn" onclick="appendNumber('9')">9</button>
+            <button class="btn operator" onclick="appendOperator('-')">-</button>
+            
+            <button class="btn" onclick="appendNumber('4')">4</button>
+            <button class="btn" onclick="appendNumber('5')">5</button>
+            <button class="btn" onclick="appendNumber('6')">6</button>
+            <button class="btn operator" onclick="appendOperator('+')">+</button>
+            
+            <button class="btn" onclick="appendNumber('1')">1</button>
+            <button class="btn" onclick="appendNumber('2')">2</button>
+            <button class="btn" onclick="appendNumber('3')">3</button>
+            <button class="btn operator" onclick="appendOperator('.')">.</button>
+            
+            <button class="btn zero" onclick="appendNumber('0')">0</button>
+            <button class="btn equals" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>💖 免费在线计算器 | 支持键盘输入</p>
+        <p><a href="https://github.com" target="_blank">开源项目</a></p>
+    </div>
+
+    <script>
+        let display = document.getElementById('display');
+        let expression = document.getElementById('expression');
+        let soundToggle = document.getElementById('soundToggle');
+        let currentInput = '0';
+        let currentExpression = '';
+        let shouldResetDisplay = false;
+        let soundEnabled = true;
+
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playClickSound(frequency = 800, duration = 50) {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+            
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration / 1000);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration / 1000);
+        }
+
+        function playErrorSound() {
+            playClickSound(200, 200);
+        }
+
+        function playSuccessSound() {
+            playClickSound(1000, 100);
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            soundToggle.textContent = soundEnabled ? '🔊' : '🔇';
+            soundToggle.classList.toggle('muted', !soundEnabled);
+            playClickSound();
+        }
+
+        function changeTheme(theme) {
+            document.body.className = theme === 'default' ? '' : `theme-${theme}`;
+            
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            document.querySelector(`.theme-${theme === 'default' ? 'default' : theme + '-btn'}`).classList.add('active');
+            
+            playClickSound(600, 50);
+        }
+
+        function updateDisplay() {
+            display.textContent = currentInput;
+            expression.textContent = currentExpression;
+        }
+
+        function calculateRealtime() {
+            if (currentExpression === '') return;
+            
+            try {
+                let expr = currentExpression.replace(/×/g, '*').replace(/÷/g, '/');
+                let result = eval(expr);
+                
+                if (isFinite(result)) {
+                    currentInput = result.toString();
+                }
+            } catch (error) {
+                // 表达式不完整，忽略错误
+            }
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            currentExpression = '';
+            shouldResetDisplay = false;
+            updateDisplay();
+            playClickSound(400, 100);
+        }
+
+        function appendNumber(number) {
+            if (shouldResetDisplay) {
+                currentInput = '0';
+                currentExpression = '';
+                shouldResetDisplay = false;
+            }
+            
+            if (currentInput === '0') {
+                currentInput = number;
+            } else {
+                currentInput += number;
+            }
+            
+            currentExpression += number;
+            calculateRealtime();
+            updateDisplay();
+            playClickSound();
+        }
+
+        function appendOperator(operator) {
+            if (shouldResetDisplay) {
+                shouldResetDisplay = false;
+            }
+            
+            if (operator === '.' && currentInput.includes('.')) {
+                playErrorSound();
+                return;
+            }
+            
+            if (operator === '.') {
+                if (currentInput === '0') {
+                    currentInput = '0.';
+                    currentExpression = '0.';
+                } else {
+                    currentInput += operator;
+                    currentExpression += operator;
+                }
+            } else {
+                currentExpression = currentInput + operator;
+                currentInput = '0';
+            }
+            
+            updateDisplay();
+            playClickSound(1000, 50);
+        }
+
+        function deleteLastChar() {
+            if (currentExpression.length > 0) {
+                currentExpression = currentExpression.slice(0, -1);
+                if (currentExpression === '') {
+                    currentInput = '0';
+                } else {
+                    calculateRealtime();
+                }
+            } else {
+                currentInput = '0';
+            }
+            updateDisplay();
+            playClickSound(300, 50);
+        }
+
+        function calculate() {
+            if (currentExpression === '') return;
+            
+            try {
+                let expr = currentExpression.replace(/×/g, '*').replace(/÷/g, '/');
+                let result = eval(expr);
+                
+                if (!isFinite(result)) {
+                    currentInput = '错误';
+                    playErrorSound();
+                } else {
+                    currentInput = result.toString();
+                    currentExpression = result.toString();
+                    playSuccessSound();
+                }
+                
+                shouldResetDisplay = true;
+                updateDisplay();
+            } catch (error) {
+                currentInput = '错误';
+                shouldResetDisplay = true;
+                updateDisplay();
+                playErrorSound();
+            }
+        }
+
+        document.addEventListener('keydown', function(event) {
+            const key = event.key;
+            
+            if (key >= '0' && key <= '9') {
+                appendNumber(key);
+            } else if (key === '.') {
+                appendOperator('.');
+            } else if (key === '+' || key === '-' || key === '*' || key === '/') {
+                appendOperator(key);
+            } else if (key === 'Enter' || key === '=') {
+                calculate();
+            } else if (key === 'Escape' || key === 'c' || key === 'C') {
+                clearDisplay();
+            } else if (key === 'Backspace') {
+                deleteLastChar();
+            }
+        });
+
+        // 初始化音频上下文（需要用户交互）
+        document.addEventListener('click', function initAudio() {
+            if (audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            document.removeEventListener('click', initAudio);
+        }, { once: true });
+
+        // 添加分享功能
+        if (navigator.share) {
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 's') {
+                    e.preventDefault();
+                    navigator.share({
+                        title: '在线计算器',
+                        text: '功能丰富的在线计算器，支持实时计算和多种主题！',
+                        url: window.location.href
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>
